@@ -12,10 +12,6 @@ import { promisify } from "node:util";
 import { MongoClient, ObjectId, ServerApiVersion } from "mongodb";
 import detectCopilotLanguage from "./js/copilot-language.js";
 
-import { setServers } from "node:dns";
-// Local DNS workaround for MongoDB Atlas SRV resolution
-setServers(["8.8.8.8", "8.8.4.4"]);
-
 const scrypt = promisify(scryptCallback);
 const ROOT = fileURLToPath(new URL(".", import.meta.url));
 const COOKIE_NAME = "finovix_session";
@@ -648,7 +644,7 @@ export function createFinovixServer({ apiKey, requestGemini = fetch, database } 
   });
 }
 
-async function start() {
+export async function start() {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) throw new Error("MONGODB_URI is required. Configure MongoDB Atlas before starting FINOVIX.");
   const dbName = process.env.MONGODB_DB?.trim() || "finovix";
@@ -672,7 +668,19 @@ async function start() {
   const server = createFinovixServer({ apiKey: process.env.GEMINI_API_KEY?.trim(), database });
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || "0.0.0.0";
-  server.listen(port, host, () => console.log(`FINOVIX running on ${host}:${server.address().port}`));
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, host, () => {
+      server.removeListener("error", reject);
+      console.log(`FINOVIX running on ${host}:${server.address().port}`);
+      resolve();
+    });
+  }).catch((error) => {
+    if (error?.code === "EADDRINUSE") {
+      throw new Error(`Port ${port} is already in use. Stop the other process or start FINOVIX on another port (for example, set PORT=3001).`);
+    }
+    throw error;
+  });
 
   const shutdown = async () => {
     server.close(async () => {

@@ -13,5 +13,8 @@
   },
   "dependencies": {
     "mongodb": "^6.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
   }
 }
