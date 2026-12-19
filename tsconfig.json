@@ -9,5 +9,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["server.ts", "server.mjs"]
+  "include": ["server.ts", "finovix-backend.mjs"]
 }
