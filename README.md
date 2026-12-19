@@ -42,13 +42,13 @@ This folder is based on the supplied **test-3 (market api)** project. The existi
 4. Start the server:
 
    ```bash
-   node --env-file=.env server.mjs
+   node --env-file=.env server.ts
    ```
 
 5. Open `http://localhost:3000/login.html`.
 6. Choose **Create account**, enter your name, Indian mobile number, and password (minimum 8 characters). This creates your first real login credential. There is no shared or hard-coded admin password.
 
-## Cloud deployment (Render, Railway, Fly.io, VPS, etc.)
+## Cloud deployment (Vercel, Render, Railway, Fly.io, VPS, etc.)
 
 1. Deploy this folder as a Node.js web service.
 2. Set the start command to `npm start`.
@@ -62,6 +62,8 @@ This folder is based on the supplied **test-3 (market api)** project. The existi
    - `PORT` — provided by the hosting platform (the server reads it automatically)
 4. Use HTTPS. The session cookie is `Secure` in production.
 5. Configure Atlas Network Access for the host's outbound IPs and keep database credentials out of source control.
+
+For Vercel, add `MONGODB_URI` and `MONGODB_DB` under **Project Settings → Environment Variables**, then redeploy. Add `GEMINI_API_KEY` if FinoChat should be enabled. Vercel does not upload your local `.env` file. The Vercel `server.ts` entrypoint starts listening immediately while MongoDB initializes; requests receive a clear `503` response if the database configuration is missing or cannot connect.
 
 The server listens on `0.0.0.0` for cloud platforms. No frontend CORS configuration is needed because the app and APIs are same-origin. Mutating requests validate the browser Origin header.
 

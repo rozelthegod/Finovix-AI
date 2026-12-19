@@ -449,7 +449,7 @@ async function askGemini(input, apiKey, requestGemini, signal, languageInstructi
   return reply;
 }
 
-export function createFinovixServer({ apiKey, requestGemini = fetch, database } = {}) {
+export function createFinovixHandler({ apiKey, requestGemini = fetch, database } = {}) {
   if (!database) throw new Error("A connected MongoDB database is required");
   const collections = {
     users: database.collection("users"),
@@ -457,7 +457,7 @@ export function createFinovixServer({ apiKey, requestGemini = fetch, database } 
     userData: database.collection("user_data"),
   };
 
-  return createServer(async (req, res) => {
+  return async (req, res) => {
     try {
       const host = req.headers.host;
       if (!host) return json(res, 400, { error: "Invalid host" });
@@ -641,10 +641,14 @@ export function createFinovixServer({ apiKey, requestGemini = fetch, database } 
       if (status >= 500) console.error("FINOVIX request failed:", error?.message || error);
       json(res, status, { error: status === 413 ? "Request too large" : status === 400 ? "Invalid request" : "Server error" });
     }
-  });
+  };
 }
 
-export async function start() {
+export function createFinovixServer(options = {}) {
+  return createServer(createFinovixHandler(options));
+}
+
+export async function initializeFinovix({ apiKey = process.env.GEMINI_API_KEY?.trim() } = {}) {
   const uri = process.env.MONGODB_URI?.trim();
   if (!uri) throw new Error("MONGODB_URI is required. Configure MongoDB Atlas before starting FINOVIX.");
   const dbName = process.env.MONGODB_DB?.trim() || "finovix";
@@ -665,7 +669,15 @@ export async function start() {
     database.collection("user_data").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0, sparse: true, name: "guest_data_expiry" }),
   ]);
 
-  const server = createFinovixServer({ apiKey: process.env.GEMINI_API_KEY?.trim(), database });
+  return {
+    handler: createFinovixHandler({ apiKey, database }),
+    close: () => client.close(),
+  };
+}
+
+export async function start() {
+  const app = await initializeFinovix();
+  const server = createServer(app.handler);
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || "0.0.0.0";
   await new Promise((resolve, reject) => {
@@ -684,7 +696,7 @@ export async function start() {
 
   const shutdown = async () => {
     server.close(async () => {
-      await client.close();
+      await app.close();
       process.exit(0);
     });
   };
