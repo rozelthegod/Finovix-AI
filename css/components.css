@@ -1,0 +1,115 @@
+button,
+input,
+select,
+dialog {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  background: var(--card);
+  border-radius: 10px;
+  padding: 10px 13px;
+  max-width: 100%;
+}
+button,
+a {
+  cursor: pointer;
+}
+button {
+  justify-content: center;
+  font-weight: 500;
+}
+button:active {
+  transform: scale(0.97);
+}
+#install-finovix,
+#finovix-offline-ready {
+  display: none;
+  margin-top: 12px;
+}
+.finovix-offline-ready #finovix-offline-ready {
+  display: block;
+}
+.can-install-finovix #install-finovix {
+  display: flex;
+}
+.primary {
+  background: var(--btn);
+  color: white;
+  border: none;
+  padding: 12px 18px;
+}
+.plain {
+  background: none;
+  border: none;
+  padding: 8px;
+}
+.link {
+  color: var(--p);
+  padding: 0;
+  border: none;
+  background: none;
+}
+.avatar,
+.tile {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  background: color-mix(in srgb, var(--c, var(--p)) 15%, var(--card));
+  color: var(--c, var(--p));
+  font-weight: 600;
+}
+.tile {
+  border-radius: 11px;
+}
+.search {
+  margin-right: auto;
+  width: min(34vw, 410px);
+  justify-content: flex-start;
+  color: var(--mut);
+}
+kbd {
+  margin-left: auto;
+}
+.dot {
+  position: relative;
+}
+.dot:after {
+  content: "";
+  position: absolute;
+  background: var(--r);
+  border-radius: 100%;
+  width: 7px;
+  height: 7px;
+  right: 7px;
+  top: 6px;
+}
+dialog {
+  width: 460px;
+  padding: 26px;
+  color: var(--ink);
+  border-radius: 18px;
+}
+dialog::backdrop {
+  background: #020412aa;
+  backdrop-filter: blur(5px);
+}
+label {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0;
+}
+#toast {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--up);
+  padding: 14px;
+  border-radius: 12px;
+  z-index: 9;
+}
+#toast:empty {
+  display: none;
+}
